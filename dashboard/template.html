@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steel plant | Demand explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153444;background:#eff3f3;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 24px}header,.row,nav,.key{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small,.tag,footer{font-size:12px;color:#506976}.tag{letter-spacing:2px;font-weight:700;color:#007c72}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.7px;margin:3px 0 6px;line-height:1.2}h2{font-size:19px;margin:0}p{margin:5px 0}select,button,input{font:inherit;color:inherit}button,select,input[type=date]{border:1px solid #aec0c4;border-radius:6px;background:white;cursor:pointer;padding:7px 11px}button:hover{background:#e3f1ed}button:disabled{opacity:.4}
+.stats{background:#103344;color:white;border-radius:12px;display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0;margin:24px 0 16px}.stats div{padding:0 22px;border-left:1px solid #335566}.stats div:first-child{border:none}.stats small{display:block;color:#c6e2e2}.stats b{font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+article{background:white;border:1px solid #d9e1e2;border-radius:12px;padding:22px 26px}.key{justify-content:flex-start;color:#526776;font-size:13px;gap:18px;margin:8px 0}.key span:before{content:'';display:inline-block;width:22px;height:3px;background:#007b74;vertical-align:middle;margin-right:7px}.key span+span:before{background:#ca5e26}svg{width:100%;display:block;touch-action:pan-y}output{font-variant-numeric:tabular-nums}#cursor{accent-color:#007b74;width:100%;margin:5px 0 14px}.insight{margin-top:16px;border-left:4px solid #048778;background:#ddede9;padding:13px 18px}footer{margin:20px 0}a{color:#006c68}#chartbox{overflow-x:auto}#chart{min-width:560px}
+@media(max-width:720px){main{padding:18px 12px}.stats{grid-template-columns:1fr 1fr;row-gap:16px}.stats div{padding:0 12px}article{padding:16px 12px}.row output{font-size:13px}.row{gap:6px}nav{gap:5px}}
+</style>
+<main>
+<header><div><div class="tag">GWANGYANG &nbsp; / &nbsp; STEEL PLANT &nbsp; / &nbsp; 2018</div><h1>Demand explorer</h1><p id="day"></p></div>
+<nav><button id="back" aria-label="Previous day">←</button><input type=date id="date" aria-label="Reading date" min="2018-01-01" max="2018-12-31" value="2018-11-22"><button id="next" aria-label="Next day">→</button><button id="peak">Annual peak day</button></nav></header>
+<section class="stats"><div><small>Daily energy · kWh</small><b id="energy"></b></div><div><small>Peak demand · kW</small><b id="max"></b></div><div><small>Peak starts at</small><b id="when"></b></div><div><small>Daily load factor</small><b id="lf"></b></div></section>
+<article><div class="row"><h2>Quarter-hour demand</h2><label>Compare with &nbsp;<select id="model"><option value="boosting">Boosting</option><option value="ridge">Ridge</option><option value="weekly">Previous week</option><option value="none">No forecast</option></select></label></div>
+<div class="key"><span>Measured average · kW</span><span id="label"></span></div>
+<div id="chartbox"><svg id="chart" viewBox="0 0 960 272" role="img" aria-label="Demand in kilowatts by time of day"></svg></div>
+<input id="cursor" type=range aria-label="Quarter-hour to inspect" min=0 max=95 value=38>
+<div class="row"><output id="point"></output><small id="note"></small></div></article>
+<div class="insight"><b>Annual finding</b> &nbsp; Only 160 of the 351 intervals with demand of at least 490.8332 kW carried the maximum load label. Review measured demand alongside the load category.</div>
+<footer>Local plant time · Each reading covers 15 minutes beginning at the displayed time. Forecasts begin on 1 September. September and October cover validation. November and December cover testing.<br>Ebuka Okonkwo · Adapted from V E, Shin &amp; Cho (2021), <a href="https://doi.org/10.24432/C52G8C">UCI Steel Industry Energy Consumption</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</main>
+<script>
+const data=__SERIES__, $=id=>document.getElementById(id), days=Object.keys(data);
+const clock=i=>String(Math.floor(i/4)).padStart(2,"0")+":"+String((i%4)*15).padStart(2,"0");
+const num=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const X=i=>54+i*9.25, Y=n=>232-n*.325;
+function draw(reset=true){
+ const date=$("date").value,d=data[date];if(!d)return;
+ const a=d.actual,b=d[$("model").value],sum=a.reduce((v,w)=>v+w,0), peak=Math.max(...a);
+ $("day").textContent=new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ $("back").disabled=date===days[0];$("next").disabled=date===days.at(-1);
+ $("energy").textContent=num(sum/4);$("max").textContent=num(peak);$("when").textContent=clock(a.indexOf(peak));$("lf").textContent=(sum/96/peak*100).toFixed(1)+"%";
+ if(reset)$("cursor").value=a.indexOf(peak);
+ const i=+$("cursor").value;
+ $("label").hidden=!b;$("label").textContent=$("model").selectedOptions[0].text+" forecast · kW";
+ $("model").disabled=!d.weekly;
+ let svg="";
+ for(let n=0;n<=600;n+=150)svg+='<path d="M54 '+Y(n)+' H942" stroke="#dce5e5"/><text x="43" text-anchor="end" y="'+(Y(n)+5)+'">'+n+'</text>';
+ for(let j=0;j<=96;j+=8)svg+='<text x="'+X(j)+'" y="257" text-anchor="middle">'+clock(j).slice(0,2)+'</text>';
+ function line(v,c){return '<path d="M54 '+Y(v[0])+v.map((n,j)=>' V'+Y(n)+' H'+X(j+1)).join("")+'" fill="none" stroke="'+c+'" stroke-width="2.5"/>'}
+ svg+=line(a,"#007b74");if(b)svg+=line(b,"#ca5e26");
+ svg+='<path d="M'+X(i+.5)+' 12 V232" stroke="#38515e" stroke-dasharray="4 3"/><circle cx="'+X(i+.5)+'" cy="'+Y(a[i])+'" r="5" fill="#103344"/>';
+ $("chart").innerHTML='<g fill="#516a75" font-size="14">'+svg+'</g>';
+ $("point").textContent=clock(i)+"–"+clock(i+1)+"   ·   "+num(a[i])+" kW measured"+(b?"   ·   "+num(b[i])+" kW forecast":"");
+ $("note").textContent=b?"Daily MAE "+num(a.reduce((v,w,j)=>v+Math.abs(w-b[j]),0)/96)+" kW":d.weekly?"Actual readings only":"Forecasts start on 1 September";
+}
+$("date").onchange=()=>{if(!data[$("date").value])$("date").value="2018-11-22";draw()};
+$("next").onclick=()=>{$("date").stepUp();draw()};$("back").onclick=()=>{$("date").stepDown();draw()};
+$("peak").onclick=()=>{$("date").value="2018-11-22";draw()};$("model").onchange=$("cursor").oninput=()=>draw(false);
+$("chart").onpointermove=e=>{let r=$("chart").getBoundingClientRect();$("cursor").value=Math.floor(((e.clientX-r.left)*960/r.width-54)/9.25);draw(false)};draw()
+</script></html>

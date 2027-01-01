@@ -1,0 +1,29 @@
+{
+  "source": "Local file",
+  "filename": "steel+industry+energy+consumption.zip",
+  "audit_utc": "2027-01-01T16:33:22+00:00",
+  "csv_sha256": "9b1cee6f9cb9cd9df2b95814ca90a9a2ff15b7f5f1fba0fae3c643e82072eacc",
+  "rows": 35040,
+  "columns": 11,
+  "days": 365,
+  "midnight_adjustments": 365,
+  "zeros": 1,
+  "checks": {
+    "missing_cells": 0,
+    "duplicate_rows": 0,
+    "duplicate_timestamps": 0,
+    "invalid_timestamps": 0,
+    "nonfinite_numeric": 0,
+    "negative_energy": 0,
+    "invalid_power_factor": 0,
+    "clock_mismatches": 0,
+    "day_name_mismatches": 0,
+    "day_type_mismatches": 0,
+    "unknown_load": 0,
+    "ambiguous_midnights": 0,
+    "off_grid_minutes": 0,
+    "irregular_steps": 0,
+    "incomplete_days": 0,
+    "wrong_coverage": 0
+  }
+}

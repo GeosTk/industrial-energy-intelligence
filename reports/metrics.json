@@ -1,0 +1,37 @@
+{
+  "energy_kwh": 959636.71,
+  "average_kw": 109.54756963470321,
+  "peak_kw": 628.72,
+  "peak_start": "2018-11-22 09:30:00",
+  "peak_end": "2018-11-22 09:45:00",
+  "peak_label": "Medium_Load",
+  "load_factor": 0.1742390406456025,
+  "p99_kw": 490.8332000000001,
+  "high_intervals": 351,
+  "weekday_high": 346,
+  "high_by_label": {
+    "Maximum_Load": 160,
+    "Medium_Load": 156,
+    "Light_Load": 35
+  },
+  "mean_daily_kwh": {
+    "Weekday": 3227.9737931034483,
+    "Weekend": 1126.3033653846155
+  },
+  "reactive_kvarh": {
+    "Lagging_Current_Reactive.Power_kVarh": 456759.84,
+    "Leading_Current_Reactive_Power_kVarh": 135638.04
+  },
+  "median_pf_percent": {
+    "Lagging_Current_Power_Factor": 87.96,
+    "Leading_Current_Power_Factor": 100.0
+  },
+  "mae_gain_kw": 11.747162184154305,
+  "bootstrap_95_kw": [
+    5.5148617851374135,
+    17.739492993282024
+  ],
+  "residual_center_kw": -1.9974932872379423,
+  "residual_cutoff_kw": 268.8383542340787,
+  "review_count": 78
+}

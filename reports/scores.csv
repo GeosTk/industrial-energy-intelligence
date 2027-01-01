@@ -1,0 +1,7 @@
+block,model,n,MAE_kW,RMSE_kW,WAPE_pct,daily_peak_MAE_kW
+validation,weekly,5856,50.1873,96.1689,51.5432,124.4046
+validation,ridge,5856,46.5466,76.8591,47.8041,147.4797
+validation,boosting,5856,41.6945,76.9970,42.8210,143.4356
+test,weekly,5856,50.8919,97.5014,51.1524,153.6210
+test,ridge,5856,45.6413,73.1768,45.8749,110.6120
+test,boosting,5856,39.1448,73.3581,39.3451,120.6034
